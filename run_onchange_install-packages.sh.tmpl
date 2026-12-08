@@ -15,9 +15,12 @@ brew list neovim > /dev/null 2>&1 || brew install neovim
 command -v git > /dev/null 2>&1 || brew install git
 
 # LazyVim dependencies
-for formula in ripgrep fd lazygit bat; do
+for formula in ripgrep fd lazygit bat tree-sitter-cli freeze; do
     brew list "$formula" > /dev/null 2>&1 || brew install "$formula"
 done
+
+command -v node > /dev/null 2>&1 || brew install node
+command -v claude > /dev/null 2>&1 || brew install --cask claude-code
 
 brew list --cask font-symbols-only-nerd-font > /dev/null 2>&1 || brew install --cask font-symbols-only-nerd-font
 {{ end -}}
