@@ -1,28 +1,40 @@
 {{ if eq .chezmoi.os "darwin" -}}
-#!/bin/sh
+#!/bin/bash
+set -u
 
-# Install Homebrew, if not already installed
-which brew > /dev/null || ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-
-if [ ! -d "~/.oh-my-zsh" ]; then
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
-fi 
-
-brew list --cask ghostty > /dev/null 2>&1 || brew install --cask ghostty
-
-brew list neovim > /dev/null 2>&1 || brew install neovim
-
-command -v git > /dev/null 2>&1 || brew install git
-
-# LazyVim dependencies
-for formula in ripgrep fd lazygit bat tree-sitter-cli freeze; do
-    brew list "$formula" > /dev/null 2>&1 || brew install "$formula"
+# Homebrew : installeur officiel, puis PATH (Apple Silicon ou Intel)
+if ! command -v brew > /dev/null 2>&1; then
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -x "$brew_bin" ] && eval "$("$brew_bin" shellenv)" && break
 done
 
+# oh-my-zsh : sans toucher au .zshrc (gere par chezmoi) et sans lancer de shell
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+# Plugins oh-my-zsh references dans .zshrc
+ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+clone_plugin() {
+    [ -d "$ZSH_CUSTOM_DIR/plugins/$1" ] || git clone --depth 1 "$2" "$ZSH_CUSTOM_DIR/plugins/$1"
+}
+clone_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions
+clone_plugin zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting
+clone_plugin you-should-use https://github.com/MichaelAquilina/zsh-you-should-use
+clone_plugin zsh-bat https://github.com/fdellwing/zsh-bat
+
+# Applications
+brew list --cask ghostty > /dev/null 2>&1 || brew install --cask ghostty
 brew list --cask aerospace > /dev/null 2>&1 || brew install --cask nikitabobko/tap/aerospace
-
-command -v node > /dev/null 2>&1 || brew install node
 command -v claude > /dev/null 2>&1 || brew install --cask claude-code
-
 brew list --cask font-symbols-only-nerd-font > /dev/null 2>&1 || brew install --cask font-symbols-only-nerd-font
+
+# Outils en ligne de commande (neovim + dependances LazyVim, shell)
+command -v git > /dev/null 2>&1 || brew install git
+command -v node > /dev/null 2>&1 || brew install node
+for formula in neovim ripgrep fd lazygit bat tree-sitter-cli atuin charmbracelet/tap/freeze; do
+    brew list --formula "${formula##*/}" > /dev/null 2>&1 || brew install "$formula"
+done
 {{ end -}}
