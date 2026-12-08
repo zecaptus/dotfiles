@@ -1,0 +1,8 @@
+{{- $profile := promptChoiceOnce . "profile" "Profil" (list "pmu" "perso") -}}
+
+[data]
+    profile = {{ $profile | quote }}
+
+[git]
+    autoCommit = true
+    autoPush = true

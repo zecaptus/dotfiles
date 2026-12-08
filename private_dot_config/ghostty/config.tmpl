@@ -6,5 +6,7 @@ window-padding-y = 20
 window-padding-balance = true
 macos-titlebar-style = hidden
 keybind = global:alt+space=toggle_quick_terminal
+{{ if eq .profile "pmu" -}}
 keybind = cmd+shift+r=text:systemctl restart pmu-xload && journalctl -xefu pmu-xload -p6\r
+{{- end }}
 macos-option-as-alt = left

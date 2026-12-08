@@ -9,11 +9,28 @@ brew install chezmoi   # ou: sh -c "$(curl -fsLS get.chezmoi.io)"
 chezmoi init --apply zecaptus/dotfiles
 ```
 
+chezmoi demande le profil (`pmu` ou `perso`) au premier `init`, puis le mémorise
+dans `~/.config/chezmoi/chezmoi.toml`. Voir [Profils](#profils).
+
 `chezmoi apply` déploie les fichiers puis exécute les scripts d'installation.
 Ils sont rejoués uniquement quand leur contenu change (`run_onchange_`) et
 n'installent que ce qui manque.
 
 Après l'installation, créer à la main `~/.zshrc.local` (voir [Secrets](#secrets)).
+
+## Profils
+
+| | `pmu` | `perso` |
+|---|---|---|
+| Git | Steeve Pitis, steeve.pitis@pmu.fr | Captus, steeve.pitis@gmail.com |
+| `.zshrc` | base commune + variables pmu (Kiwi, Bedrock/Claude, Rancher Desktop) + chargement de `~/.zshrc.local` | base commune seulement |
+| Ghostty | base commune + raccourci `cmd+shift+r` (pmu-xload) | base commune |
+| nvim, AeroSpace, `.zprofile`, paquets | identiques | identiques |
+
+Le profil se règle dans `[data] profile = "..."` de `~/.config/chezmoi/chezmoi.toml`.
+Pour changer de profil : modifier cette valeur, puis `chezmoi apply`.
+Pour ajouter une variante, utiliser dans un template `{{ if eq .profile "pmu" }}...{{ end }}`
+(les fichiers concernés ont l'extension `.tmpl`).
 
 ## Ce qui est installé
 
@@ -31,11 +48,11 @@ Script : `run_onchange_install-packages.sh.tmpl` (macOS uniquement).
 
 | Dépôt | Destination |
 |---|---|
-| `dot_zshrc` | `~/.zshrc` |
+| `dot_zshrc.tmpl` | `~/.zshrc` (selon le profil) |
 | `dot_zprofile` | `~/.zprofile` |
-| `dot_gitconfig` | `~/.gitconfig` |
+| `dot_gitconfig.tmpl` | `~/.gitconfig` (selon le profil) |
 | `dot_aerospace.toml` | `~/.aerospace.toml` (macOS uniquement) |
-| `private_dot_config/ghostty/config` | `~/.config/ghostty/config` |
+| `private_dot_config/ghostty/config.tmpl` | `~/.config/ghostty/config` (selon le profil) |
 | `private_dot_config/nvim/` | `~/.config/nvim/` (LazyVim) |
 | `private_dot_config/git/ignore` | `~/.config/git/ignore` |
 | `fonts/` | copié dans `~/Library/Fonts`, non déployé dans `~` |
@@ -46,7 +63,7 @@ cssmodules-language-server.
 
 ## Secrets
 
-Ce dépôt est public. Les secrets ne doivent jamais y être commités.
+Profil pmu uniquement. Ce dépôt est public : les secrets ne doivent jamais y être commités.
 `~/.zshrc` charge `~/.zshrc.local` s'il existe. Ce fichier n'est pas suivi
 (droits 600) et contient :
 
