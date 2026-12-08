@@ -12,5 +12,12 @@ brew list --cask ghostty > /dev/null 2>&1 || brew install --cask ghostty
 
 brew list neovim > /dev/null 2>&1 || brew install neovim
 
-brew install bat
+command -v git > /dev/null 2>&1 || brew install git
+
+# LazyVim dependencies
+for formula in ripgrep fd lazygit bat; do
+    brew list "$formula" > /dev/null 2>&1 || brew install "$formula"
+done
+
+brew list --cask font-symbols-only-nerd-font > /dev/null 2>&1 || brew install --cask font-symbols-only-nerd-font
 {{ end -}}
