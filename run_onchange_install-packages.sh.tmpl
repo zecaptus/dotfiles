@@ -19,6 +19,8 @@ for formula in ripgrep fd lazygit bat tree-sitter-cli freeze; do
     brew list "$formula" > /dev/null 2>&1 || brew install "$formula"
 done
 
+brew list --cask aerospace > /dev/null 2>&1 || brew install --cask nikitabobko/tap/aerospace
+
 command -v node > /dev/null 2>&1 || brew install node
 command -v claude > /dev/null 2>&1 || brew install --cask claude-code
 
