@@ -1,0 +1,10 @@
+theme = tokyonight
+background-opacity = 0.8
+background-blur-radius = 20
+window-padding-x = 20
+window-padding-y = 20
+window-padding-balance = true
+macos-titlebar-style = hidden
+keybind = global:alt+space=toggle_quick_terminal
+keybind = cmd+shift+r=text:systemctl restart pmu-xload && journalctl -xefu pmu-xload -p6\r
+macos-option-as-alt = left
